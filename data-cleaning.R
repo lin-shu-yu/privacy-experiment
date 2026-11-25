@@ -306,6 +306,13 @@ HERA_IPIP <- read_excel("HERA_IPIP.xlsx",
                                            RC_IPIP_110, RC_IPIP_115, RC_IPIP_120))
          )
 
+# general population IPIP (Kajonius and Johnson 2019)
+IPIP_genpop <- data.frame(
+  construct = c("Neuroticism","Extraversion", "Openness", "Agreeableness", "Conscientiousness"),
+  mean = c(11.10, 13.69, 13.71, 14.87, 14.95)/5,
+  sd = c(2.66, 2.36, 2.06, 2.01, 2.34)/5
+)
+
 NFP_beh = read_excel("NFP-beh_scores.xlsx",
                   range = "L2:AJ31", col_names = paste0("beh_", c(1:25))) %>% 
   mutate(PID = read_excel("NFP-beh_scores.xlsx",

@@ -51,7 +51,8 @@ quantile(data$time %>% as.numeric()) %>% as.period()
 
 quantile(data %>% subset(task == "LEGO") %>% .$time %>% as.numeric()) %>% as.period() %>% hms::hms()
 
-##### checking for normality/variances #####
+##### IPIP comparison #####
+# checking for normality/variances
 # checking for HERA vs study IPIP MANOVA test 
   # reference: https://www.statisticssolutions.com/free-resources/directory-of-statistical-analyses/manova/
 IPIP_combined <- rbind(HERA_IPIP %>% 
@@ -66,93 +67,310 @@ IPIP_combined <- rbind(HERA_IPIP %>%
                                        Conscientiousness) %>% 
                          mutate(population = "study")
 ) 
+
+# HERA IPIP summary, C4-6
+ggplot(data = HERA_IPIP %>% select(PID, Neuroticism, Extraversion,
+                                   Openness, Agreeableness,
+                                   Conscientiousness) %>% pivot_longer(cols = !PID, names_to = "construct")) + 
+  geom_violin(aes(value*5/7, construct), alpha = 0.5, draw_quantiles = c(0.5)) +
+  geom_point(aes(value*5/7, construct), size = 1.5, alpha = 0.6, 
+             position = position_jitter(seed = 1, width = 0.01)) + 
+  scale_x_discrete(name = "score", limits = c(1:5)) + 
+  labs(title = "IPIP-NEO-120 (Johnson 2014) HERA summary") +
+  theme_bw()
+
+# HERA IPIP summary, excluding C4
+ggplot(data = HERA_IPIP %>% subset(Campaign != "4") %>%
+         select(PID, Neuroticism, Extraversion,
+                Openness, Agreeableness,
+                Conscientiousness) %>% pivot_longer(cols = !PID, names_to = "construct")) + 
+  geom_violin(aes(value*5/7, construct), alpha = 0.5, draw_quantiles = c(0.5)) +
+  geom_point(aes(value*5/7, construct), size = 1.5, alpha = 0.6, 
+             position = position_jitter(seed = 1, width = 0.01)) + 
+  scale_x_discrete(name = "score", limits = c(1:5)) + 
+  scale_y_discrete(limits = c("Openness","Neuroticism",
+                              "Extraversion", "Conscientiousness","Agreeableness"))+
+  labs(title = "IPIP-NEO-120 (Johnson 2014) HERA summary") +
+  theme_minimal()
+
+# study IPIP summary
+ggplot(data = IPIP %>% select(PID, Neuroticism, Extraversion,
+                              Openness, Agreeableness,
+                              Conscientiousness) %>% pivot_longer(cols = !PID, names_to = "construct")) + 
+  geom_violin(aes(value, construct), alpha = 0.5, color = "blue", , draw_quantiles = c(0.5)) +
+  geom_point(aes(value, construct), size = 1.5, color = "blue", alpha = 0.6, 
+             position = position_jitter(seed = 1, width = 0.01)) + 
+  scale_x_discrete(name = "score", limits = c(1:5)) + 
+  scale_y_discrete(limits = c("Openness","Neuroticism",
+                              "Extraversion", "Conscientiousness","Agreeableness"))+  labs(title = "IPIP-NEO-120 (Johnson 2014) study summary") +
+  theme_minimal()
+
+# comparison between HERA and study IPIP - save (700,400)
+ggplot() + 
+  # HERA population
+  geom_violin(data = HERA_IPIP %>% 
+                subset(Campaign != "4") %>%
+                select(PID, Neuroticism, Extraversion,
+                       Openness, Agreeableness,
+                       Conscientiousness) %>% pivot_longer(cols = !PID, names_to = "construct"),
+              aes(value*5/7, construct), alpha = 0.3, , draw_quantiles = c(0.5)) +
+  geom_point(data = HERA_IPIP %>% 
+               subset(Campaign != "4") %>%
+               select(PID, Neuroticism, Extraversion,
+                      Openness, Agreeableness,
+                      Conscientiousness) %>% pivot_longer(cols = !PID, names_to = "construct"),
+             aes(value*5/7, construct), size = 1.5, alpha = 0.3, 
+             position = position_jitter(seed = 1, width = 0.01)) + 
+  # study sample
+  geom_violin(data = IPIP %>% select(PID, Neuroticism, Extraversion,
+                                     Openness, Agreeableness,
+                                     Conscientiousness) %>% pivot_longer(cols = !PID, names_to = "construct"),
+              aes(value, construct), alpha = 0.5, color = "blue", , draw_quantiles = c(0.5)) +
+  geom_point(data = IPIP %>% select(PID, Neuroticism, Extraversion,
+                                    Openness, Agreeableness,
+                                    Conscientiousness) %>% pivot_longer(cols = !PID, names_to = "construct"),
+             aes(value, construct), size = 1.5, color = "blue", alpha = 0.6, 
+             position = position_jitter(seed = 1, width = 0.01)) + 
+  # plot aesthetics
+  scale_x_discrete(name = "score", limits = c(1:5)) + 
+  scale_y_discrete(limits = c("Openness","Neuroticism",
+                              "Extraversion", "Conscientiousness","Agreeableness"))+
+  labs(title = "IPIP-NEO-120 (Johnson 2014) HERA vs. study (blue) summary") +
+  # labs(title = "Spaceflight analog vs. study (blue) IPIP summary") + # for paper
+  theme_minimal()
+
+# plot study HERA with gen pop (Kajonius and Johnson 2019)
+ggplot() + 
+  # HERA population
+  geom_violin(data = HERA_IPIP %>% 
+                subset(Campaign != "4") %>%
+                select(PID, Neuroticism, Extraversion,
+                       Openness, Agreeableness,
+                       Conscientiousness) %>% pivot_longer(cols = !PID, names_to = "construct"),
+              aes(value*5/7, construct), alpha = 0.3, , draw_quantiles = c(0.5)) +
+  geom_point(data = HERA_IPIP %>% 
+               subset(Campaign != "4") %>%
+               select(PID, Neuroticism, Extraversion,
+                      Openness, Agreeableness,
+                      Conscientiousness) %>% pivot_longer(cols = !PID, names_to = "construct"),
+             aes(value*5/7, construct), size = 1.5, alpha = 0.3, 
+             position = position_jitter(seed = 1, width = 0.01)) + 
+  # study sample
+  geom_violin(data = IPIP %>% select(PID, Neuroticism, Extraversion,
+                                     Openness, Agreeableness,
+                                     Conscientiousness) %>% pivot_longer(cols = !PID, names_to = "construct"),
+              aes(value, construct), alpha = 0.5, color = "blue", , draw_quantiles = c(0.5)) +
+  geom_point(data = IPIP %>% select(PID, Neuroticism, Extraversion,
+                                    Openness, Agreeableness,
+                                    Conscientiousness) %>% pivot_longer(cols = !PID, names_to = "construct"),
+             aes(value, construct), size = 1.5, color = "blue", alpha = 0.6, 
+             position = position_jitter(seed = 1, width = 0.01)) + 
+  # gen pop mean and sd
+  geom_point(data = IPIP_genpop, aes(mean, construct), size = 2.5, color = "red") + 
+  geom_errorbar(data = IPIP_genpop, aes(x =  mean, xmin = mean - sd, xmax = mean+sd, y = construct),
+                color = "red", width = 0.5) +
+  # plot aesthetics
+  scale_x_discrete(name = "score", limits = c(1:5)) + 
+  scale_y_discrete(limits = c("Openness","Neuroticism",
+                              "Extraversion", "Conscientiousness","Agreeableness"))+
+  labs(title = "IPIP-NEO-120 (Johnson 2014)") +
+  # labs(title = "Spaceflight analog vs. study (blue) IPIP summary") + # for paper
+  theme_minimal()
+
+### comparing study to HERA population ###
 # Independent Random Sampling: PASS
 # similar group sizes: study(30) vs HERA(39 without C4, incl backups)
-  # needs to be within 1.5x 
+# needs to be within 1.5x 
 # Level and Measurement of the Variables: PASS, scale variables
 # Absence of multicollinearity: PASS, nothing above 0.9
-  # HERA - below moderate correlation
-  ggcorrplot(cor(IPIP_combined %>% subset(population == "HERA") %>%
-                   select(!population)), hc.order = TRUE, type = "lower",
+# HERA - below moderate correlation
+ggcorrplot(cor(IPIP_combined %>% subset(population == "HERA") %>%
+                 select(!population)), hc.order = TRUE, type = "lower",
            lab = TRUE) + ggtitle("HERA C5+C6 (N=39)")
-  # study - below moderate correlation 
-  ggcorrplot(cor(IPIP_combined %>% subset(population == "study") %>%
-                   select(!population)), hc.order = TRUE, type = "lower",
-             lab = TRUE) + ggtitle("study (N=30)")
+# study - below moderate correlation 
+ggcorrplot(cor(IPIP_combined %>% subset(population == "study") %>%
+                 select(!population)), hc.order = TRUE, type = "lower",
+           lab = TRUE) + ggtitle("study (N=30)")
 # Normality: PASS mostly, some left skew in neuroticism-study
-  # MANOVA is fairly robust to violations of normality assumptions when N balanced
-  # reference: https://rstudio-pubs-static.s3.amazonaws.com/694324_35fdeed13d4b4b319bf7cdc668bce5a2.html
-    # visual checks with histograms, save as (600,500)
-      # HERA
-      pivot_longer(IPIP_combined %>% subset(population == "HERA") %>%
-                   select(!population), cols = everything(), 
-                   names_to = "construct", values_to = "value") %>%
-        ggplot(., aes(x = value, fill = construct)) +
-        geom_histogram(color = "white", bins = 8, show.legend = FALSE) +
-        facet_wrap(~ construct, scales = "free") + # "free" allows each plot to have its own x/y scale limits
-        scale_fill_manual(values = coolors)+
-        theme_minimal() +
-        ggtitle("HERA C5+C6 (N=39)")
-      # study
-      pivot_longer(IPIP_combined %>% subset(population == "study") %>%
-                     select(!population), cols = everything(), 
-                   names_to = "construct", values_to = "value") %>%
-        ggplot(., aes(x = value, fill = construct)) +
-        geom_histogram(color = "white", bins = 8, show.legend = FALSE) +
-        facet_wrap(~ construct, scales = "free") + # "free" allows each plot to have its own x/y scale limits
-        scale_fill_manual(values = coolors)+ 
-        theme_minimal() +
-        ggtitle("study (N=30)")
-    # visual checks with qqplots
-      # HERA
-      pivot_longer(IPIP_combined %>% subset(population == "HERA") %>%
-                     select(!population), cols = everything(), 
-                   names_to = "construct", values_to = "value") %>%
-      ggqqplot(.,
-               x = "value",
-               color = "construct",
-               legend = "right"
-      ) + 
-        scale_color_manual(values = coolors)+ 
-      ggtitle("HERA C5+C6 (N=39)")
-      # study
-      pivot_longer(IPIP_combined %>% subset(population == "study") %>%
-                     select(!population), cols = everything(), 
-                   names_to = "construct", values_to = "value") %>%
-        ggqqplot(.,
-                 x = "value",
-                 color = "construct",
-                 legend = "right"
-        ) + 
-        scale_color_manual(values = coolors)+ 
-        ggtitle("study (N=30)")
-    # shapiro-wilk tests
-      # HERA
-      shapiro.test(IPIP_combined %>% subset(population == "HERA") %>%
-                     .$Agreeableness) # PASS
-      shapiro.test(IPIP_combined %>% subset(population == "HERA") %>%
-                     .$Conscientiousness) # PASS
-      shapiro.test(IPIP_combined %>% subset(population == "HERA") %>%
-                     .$Extraversion) # PASS
-      shapiro.test(IPIP_combined %>% subset(population == "HERA") %>%
-                     .$Neuroticism) # PASS
-      shapiro.test(IPIP_combined %>% subset(population == "HERA") %>%
-                     .$Openness) # FAIL
-      # study
-      shapiro.test(IPIP_combined %>% subset(population == "study") %>%
-                     .$Agreeableness) # PASS
-      shapiro.test(IPIP_combined %>% subset(population == "study") %>%
-                     .$Conscientiousness) # PASS
-      shapiro.test(IPIP_combined %>% subset(population == "study") %>%
-                     .$Extraversion) # PASS
-      shapiro.test(IPIP_combined %>% subset(population == "study") %>%
-                     .$Neuroticism) # PASS
-      shapiro.test(IPIP_combined %>% subset(population == "study") %>%
-                     .$Openness) # PASS
+# MANOVA is fairly robust to violations of normality assumptions when N balanced
+# reference: https://rstudio-pubs-static.s3.amazonaws.com/694324_35fdeed13d4b4b319bf7cdc668bce5a2.html
+# visual checks with histograms, save as (600,500)
+# HERA
+pivot_longer(IPIP_combined %>% subset(population == "HERA") %>%
+               select(!population), cols = everything(), 
+             names_to = "construct", values_to = "value") %>%
+  ggplot(., aes(x = value, fill = construct)) +
+  geom_histogram(color = "white", bins = 8, show.legend = FALSE) +
+  facet_wrap(~ construct, scales = "free") + # "free" allows each plot to have its own x/y scale limits
+  scale_fill_manual(values = coolors)+
+  theme_minimal() +
+  ggtitle("HERA C5+C6 (N=39)")
+# study
+pivot_longer(IPIP_combined %>% subset(population == "study") %>%
+               select(!population), cols = everything(), 
+             names_to = "construct", values_to = "value") %>%
+  ggplot(., aes(x = value, fill = construct)) +
+  geom_histogram(color = "white", bins = 8, show.legend = FALSE) +
+  facet_wrap(~ construct, scales = "free") + # "free" allows each plot to have its own x/y scale limits
+  scale_fill_manual(values = coolors)+ 
+  theme_minimal() +
+  ggtitle("study (N=30)")
+# visual checks with qqplots
+# HERA
+pivot_longer(IPIP_combined %>% subset(population == "HERA") %>%
+               select(!population), cols = everything(), 
+             names_to = "construct", values_to = "value") %>%
+  ggqqplot(.,
+           x = "value",
+           color = "construct",
+           legend = "right"
+  ) + 
+  scale_color_manual(values = coolors)+ 
+  ggtitle("HERA C5+C6 (N=39)")
+# study
+pivot_longer(IPIP_combined %>% subset(population == "study") %>%
+               select(!population), cols = everything(), 
+             names_to = "construct", values_to = "value") %>%
+  ggqqplot(.,
+           x = "value",
+           color = "construct",
+           legend = "right"
+  ) + 
+  scale_color_manual(values = coolors)+ 
+  ggtitle("study (N=30)")
+# shapiro-wilk tests
+# HERA
+shapiro.test(IPIP_combined %>% subset(population == "HERA") %>%
+               .$Agreeableness) # PASS
+shapiro.test(IPIP_combined %>% subset(population == "HERA") %>%
+               .$Conscientiousness) # PASS
+shapiro.test(IPIP_combined %>% subset(population == "HERA") %>%
+               .$Extraversion) # PASS
+shapiro.test(IPIP_combined %>% subset(population == "HERA") %>%
+               .$Neuroticism) # PASS
+shapiro.test(IPIP_combined %>% subset(population == "HERA") %>%
+               .$Openness) # FAIL
+# study
+shapiro.test(IPIP_combined %>% subset(population == "study") %>%
+               .$Agreeableness) # PASS
+shapiro.test(IPIP_combined %>% subset(population == "study") %>%
+               .$Conscientiousness) # PASS
+shapiro.test(IPIP_combined %>% subset(population == "study") %>%
+               .$Extraversion) # PASS
+shapiro.test(IPIP_combined %>% subset(population == "study") %>%
+               .$Neuroticism) # PASS
+shapiro.test(IPIP_combined %>% subset(population == "study") %>%
+               .$Openness) # PASS
 # Homogeneity of Variance: Variance between groups is equal.
 box_m(data = IPIP_combined %>% select(!population), 
       group = IPIP_combined$population) # FAIL (p < 0.001)
 # use MANOVA, but report Pillai's trace as the robust statistic
+
+describe(IPIP_combined %>% subset(population == "study"))
+describe(IPIP_combined %>% subset(population == "HERA"))
+# from prechecks, use MANOVA, but report Pillai's trace as the robust statistic
+IPIP_manova <- manova(data = IPIP_combined, cbind(Neuroticism, Extraversion,
+                                                  Openness, Agreeableness,
+                                                  Conscientiousness) ~ population)
+
+# manova test
+summary(IPIP_manova, test = "Pillai")
+# anova post-hoc tests
+summary.aov(IPIP_manova)
+# pairwise p-value saved to a list
+sapply(summary.aov(IPIP_manova), 
+       function(tab) tab[["Pr(>F)"]][1]) %>%
+  p.adjust(., method = "holm")  
+# all less than 0.05 except Openness
+
+### comparing study to the general population ###
+# Input your summary statistics
+f_test <- function(sd1,sd2){
+  # group 1 is from Kajonius and Johnson 2019
+  # group 2 is from our data
+  n1 <- 320128
+  n2 <- 30
+  var1 <- sd1^2
+  var2 <- sd2^2
+  
+  f_stat <- var1 / var2
+  df1 <- n1 - 1
+  df2 <- n2 - 1
+  
+  p_value <- 2 * min(pf(f_stat, df1, df2), 1 - pf(f_stat, df1, df2))
+  
+  print(paste("F-statistic:", f_stat))
+  print(paste("P-value:", p_value))
+  # p < 0.05, reject null hypothesis that the variances are the same
+}
+
+# without correction, all pass
+f_test(IPIP$Neuroticism %>% sd(), IPIP_genpop$sd[1])
+f_test(IPIP$Extraversion %>% sd(), IPIP_genpop$sd[2])
+f_test(IPIP$Openness %>% sd(), IPIP_genpop$sd[3])
+f_test(IPIP$Agreeableness %>% sd(na.rm = TRUE), IPIP_genpop$sd[4])
+f_test(IPIP$Conscientiousness %>% sd(), IPIP_genpop$sd[5])
+
+# compare differences across means 
+# Neuroticism
+tsum.test(
+  mean.x = IPIP$Neuroticism %>% mean(),
+  s.x = IPIP$Neuroticism %>% sd(), 
+  n.x = 30,   # Group 1: mean, SD, sample size
+  
+  mean.y = IPIP_genpop$mean[1], 
+  s.y = IPIP_genpop$sd[1], 
+  n.y = 320128,   # Group 2: mean, SD, sample size
+  var.equal = TRUE                   # Set TRUE for Student's t-test, FALSE for Welch's
+) 
+
+# Extraversion
+tsum.test(
+  mean.x = IPIP$Extraversion %>% mean(),
+  s.x = IPIP$Extraversion %>% sd(), 
+  n.x = 30,   # Group 1: mean, SD, sample size
+  
+  mean.y = IPIP_genpop$mean[2], 
+  s.y = IPIP_genpop$sd[2], 
+  n.y = 320128,   # Group 2: mean, SD, sample size
+  var.equal = TRUE                   # Set TRUE for Student's t-test, FALSE for Welch's
+) 
+
+# Openness
+tsum.test(
+  mean.x = IPIP$Openness %>% mean(),
+  s.x = IPIP$Openness %>% sd(), 
+  n.x = 30,   # Group 1: mean, SD, sample size
+  
+  mean.y = IPIP_genpop$mean[3], 
+  s.y = IPIP_genpop$sd[3], 
+  n.y = 320128,   # Group 2: mean, SD, sample size
+  var.equal = FALSE                   # Set TRUE for Student's t-test, FALSE for Welch's
+) 
+
+# Agreeableness
+tsum.test(
+  mean.x = IPIP$Agreeableness %>% mean(na.rm = TRUE),
+  s.x = IPIP$Agreeableness %>% sd(na.rm = TRUE), 
+  n.x = 30,   # Group 1: mean, SD, sample size
+  
+  mean.y = IPIP_genpop$mean[4], 
+  s.y = IPIP_genpop$sd[4], 
+  n.y = 320128,   # Group 2: mean, SD, sample size
+  var.equal = TRUE                   # Set TRUE for Student's t-test, FALSE for Welch's
+) 
+
+# Conscientiousness
+tsum.test(
+  mean.x = IPIP$Conscientiousness %>% mean(),
+  s.x = IPIP$Conscientiousness %>% sd(), 
+  n.x = 30,   # Group 1: mean, SD, sample size
+  
+  mean.y = IPIP_genpop$mean[5], 
+  s.y = IPIP_genpop$sd[5], 
+  n.y = 320128,   # Group 2: mean, SD, sample size
+  var.equal = TRUE                   # Set TRUE for Student's t-test, FALSE for Welch's
+) 
 
 ##### demographics #####
 # counts
@@ -268,95 +486,6 @@ ggplot(demographics %>% select(PID, starts_with("Employ")) %>% pivot_longer(cols
   scale_fill_discrete(name = "Student?", labels = c("N", "Y")) +
   # ggtitle("Participant breakdown by...") +
   theme_void()
-
-# IPIP comparison
-ggplot(data = HERA_IPIP %>% select(PID, Neuroticism, Extraversion,
-                              Openness, Agreeableness,
-                              Conscientiousness) %>% pivot_longer(cols = !PID, names_to = "construct")) + 
-  geom_violin(aes(value*5/7, construct), alpha = 0.5, draw_quantiles = c(0.5)) +
-  geom_point(aes(value*5/7, construct), size = 1.5, alpha = 0.6, 
-             position = position_jitter(seed = 1, width = 0.01)) + 
-  scale_x_discrete(name = "score", limits = c(1:5)) + 
-  labs(title = "IPIP-NEO-120 (Johnson 2014) HERA summary") +
-  theme_bw()
-
-# HERA summary, excluding C4
-ggplot(data = HERA_IPIP %>% subset(Campaign != "4") %>%
-         select(PID, Neuroticism, Extraversion,
-                                   Openness, Agreeableness,
-                                   Conscientiousness) %>% pivot_longer(cols = !PID, names_to = "construct")) + 
-  geom_violin(aes(value*5/7, construct), alpha = 0.5, draw_quantiles = c(0.5)) +
-  geom_point(aes(value*5/7, construct), size = 1.5, alpha = 0.6, 
-             position = position_jitter(seed = 1, width = 0.01)) + 
-  scale_x_discrete(name = "score", limits = c(1:5)) + 
-  scale_y_discrete(limits = c("Openness","Neuroticism",
-                              "Extraversion", "Conscientiousness","Agreeableness"))+
-  labs(title = "IPIP-NEO-120 (Johnson 2014) HERA summary") +
-  theme_minimal()
-
-# study summary
-ggplot(data = IPIP %>% select(PID, Neuroticism, Extraversion,
-                              Openness, Agreeableness,
-                              Conscientiousness) %>% pivot_longer(cols = !PID, names_to = "construct")) + 
-  geom_violin(aes(value, construct), alpha = 0.5, color = "blue", , draw_quantiles = c(0.5)) +
-  geom_point(aes(value, construct), size = 1.5, color = "blue", alpha = 0.6, 
-             position = position_jitter(seed = 1, width = 0.01)) + 
-  scale_x_discrete(name = "score", limits = c(1:5)) + 
-  scale_y_discrete(limits = c("Openness","Neuroticism",
-                              "Extraversion", "Conscientiousness","Agreeableness"))+  labs(title = "IPIP-NEO-120 (Johnson 2014) study summary") +
-  theme_minimal()
-
-# comparison between HERA and study - save (700,400)
-ggplot() + 
-  # HERA population
-  geom_violin(data = HERA_IPIP %>% 
-                subset(Campaign != "4") %>%
-                select(PID, Neuroticism, Extraversion,
-                                     Openness, Agreeableness,
-                                     Conscientiousness) %>% pivot_longer(cols = !PID, names_to = "construct"),
-              aes(value*5/7, construct), alpha = 0.3, , draw_quantiles = c(0.5)) +
-  geom_point(data = HERA_IPIP %>% 
-               subset(Campaign != "4") %>%
-               select(PID, Neuroticism, Extraversion,
-                                    Openness, Agreeableness,
-                                    Conscientiousness) %>% pivot_longer(cols = !PID, names_to = "construct"),
-             aes(value*5/7, construct), size = 1.5, alpha = 0.3, 
-             position = position_jitter(seed = 1, width = 0.01)) + 
-  # study sample
-  geom_violin(data = IPIP %>% select(PID, Neuroticism, Extraversion,
-                                     Openness, Agreeableness,
-                                     Conscientiousness) %>% pivot_longer(cols = !PID, names_to = "construct"),
-              aes(value, construct), alpha = 0.5, color = "blue", , draw_quantiles = c(0.5)) +
-  geom_point(data = IPIP %>% select(PID, Neuroticism, Extraversion,
-                                    Openness, Agreeableness,
-                                    Conscientiousness) %>% pivot_longer(cols = !PID, names_to = "construct"),
-             aes(value, construct), size = 1.5, color = "blue", alpha = 0.6, 
-             position = position_jitter(seed = 1, width = 0.01)) + 
-  # plot aesthetics
-  scale_x_discrete(name = "score", limits = c(1:5)) + 
-  scale_y_discrete(limits = c("Openness","Neuroticism",
-                              "Extraversion", "Conscientiousness","Agreeableness"))+
-  labs(title = "IPIP-NEO-120 (Johnson 2014) HERA vs. study (blue) summary") +
-  # labs(title = "Spaceflight analog vs. study (blue) IPIP summary") + # for paper
-  theme_minimal()
-
-# comparing study to HERA population
-describe(IPIP_combined %>% subset(population == "study"))
-describe(IPIP_combined %>% subset(population == "HERA"))
-# from prechecks, use MANOVA, but report Pillai's trace as the robust statistic
-IPIP_manova <- manova(data = IPIP_combined, cbind(Neuroticism, Extraversion,
-                                 Openness, Agreeableness,
-                                 Conscientiousness) ~ population)
-
-# manova test
-summary(IPIP_manova, test = "Pillai")
-# anova post-hoc tests
-summary.aov(IPIP_manova)
-# pairwise p-value saved to a list
-sapply(summary.aov(IPIP_manova), 
-       function(tab) tab[["Pr(>F)"]][1]) %>%
-  p.adjust(., method = "holm")  
-# all less than 0.05 except Openness
 
 # NFP-int comparisons (just item level)
 ggplot(cbind(std_NFP_int %>% select(starts_with("m")) %>% pivot_longer(everything(), names_to = "var_m", values_to = "mean"),
@@ -671,7 +800,7 @@ privacyloss_aov <- lme(fixed = privacy_loss ~ lvl,
                         data = data)
 emmeans(privacyloss_aov, pairwise ~ lvl, adjust = "Holm")
 
-##### testing for equality of variances between NFP-int samples #####
+##### testing for equality of variances between NFP-S samples #####
 # Input your summary statistics
 f_test <- function(sd1,sd2){
   # group 1 is from Frener 2024
