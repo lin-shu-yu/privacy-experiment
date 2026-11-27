@@ -789,16 +789,32 @@ ggplot(data %>% subset(condition == "active" & task %in% c('floss','cheek swab',
 
 ##### initial stats #####
 # distinguishing subjective invasiveness ratings by level
+# via ANOVA
+invasiveness_aov <- aov(formula = invasiveness ~ lvl + Error(PID), 
+                        data = data)
+# via lme
 invasiveness_aov <- lme(fixed = invasiveness ~ lvl, 
                         random = ~ 1 | PID, 
                         data = data)
 emmeans(invasiveness_aov, pairwise ~ lvl, adjust = "Holm")
+#check lme fit - Good
+plot(invasiveness_aov)
+hist(residuals(invasiveness_aov))
+qqnorm(residuals(invasiveness_aov))
 
 # distinguishing subjective privacy loss ratings by level
+# via ANOVA
+privacyloss_aov <- aov(formula = privacy_loss ~ lvl + Error(PID), 
+                        data = data)
+# via lme
 privacyloss_aov <- lme(fixed = privacy_loss ~ lvl, 
                         random = ~ 1 | PID, 
                         data = data)
 emmeans(privacyloss_aov, pairwise ~ lvl, adjust = "Holm")
+#check lme fit
+plot(privacyloss_aov)
+hist(residuals(privacyloss_aov))
+qqnorm(residuals(privacyloss_aov))
 
 ##### testing for equality of variances between NFP-S samples #####
 # Input your summary statistics
